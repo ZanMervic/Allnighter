@@ -1,0 +1,16 @@
+{
+  "minilm": {
+    "load_seconds": 1.2925589999940712,
+    "encode_seconds": 3.0318350000015926,
+    "products_per_second": 168.8746254330236,
+    "dimension": 384,
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "gemma": {
+    "load_seconds": 7.544257800007472,
+    "encode_seconds": 49.4430563999922,
+    "products_per_second": 10.355346883451986,
+    "dimension": 256,
+    "revision": "914f7f89142e33e77833254d9c9b90c3cef7303b"
+  }
+}

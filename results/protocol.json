@@ -1,0 +1,17 @@
+{
+  "created_date": "2026-10-16",
+  "status": "Owner stopped experiment execution; repository handed off for future GPU reproduction. No held-out results exist.",
+  "target": "Observed isBestSeller badge in the 2023 Amazon UK snapshot",
+  "interpretation": "Unbadged products are not proven commercially unsuccessful; scores are not sales probabilities or future-sales forecasts.",
+  "execution": "Local PC only; no HPC, remote inference, scraping, publishing, or LoRA training",
+  "seed": 42,
+  "grouping": "Full catalog family grouping before hash-based sampling and 70/15/15 family partitioning. Rules fixed in implementation before evaluation; no label-based grouping.",
+  "sampling": "Label-independent family hash sample, size set from resource benchmark and positive-count audit before metrics are examined",
+  "features": "Clean product title only for encoders, TF-IDF and classifiers. Category only for explicit prevalence/adjustment/restricted variants. No popularity features.",
+  "selection": "Validation AP; lock one configuration per prespecified method family and overall winner before held-out test evaluation",
+  "positive_only": "Training positives only; K=1,5,20,50 where feasible; max, mean, and softmax-weighted similarity; category-restricted comparison with global fallback",
+  "primary_comparisons": ["global prevalence", "category prevalence", "TF-IDF kNN", "all-product embedding kNN", "positive-only embedding kNN", "category-aware positive-only kNN", "positive-minus-negative proximity", "frozen-embedding BCE/logistic classifier"],
+  "uncertainty": "Paired product-family bootstrap for AP and top-500 metrics; exploratory conditional/category diagnostics marked separately",
+  "purchases": "Separate post-selection business analysis only. Positive reported values analyzed as observed; zero values ambiguous. No purchase field use in features, hyperparameters, or main-model selection.",
+  "optional": "768-dimensional and image ablations only if resources permit; record skipped experiments without estimates"
+}

@@ -1,0 +1,11 @@
+{
+  "archive": "archive.zip",
+  "sha256": "5c39630d5cea357e77b619094cd3afad977815abe4f0f2a42fb32cf28a39837f",
+  "bytes": 137476266,
+  "hardware": {
+    "ram_gib": 31.4974,
+    "cpu_logical": 16,
+    "gpu": "Intel Arc 140T; CUDA unavailable"
+  },
+  "local_only": true
+}

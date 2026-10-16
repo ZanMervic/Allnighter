@@ -1,0 +1,11 @@
+{
+  "rows": 2222742,
+  "positives": 6018,
+  "prevalence": 0.0027074667235333656,
+  "categories": 296,
+  "purchase_positive": 161315,
+  "purchase_zero": 2061427,
+  "purchase_missing": 0,
+  "seconds": 11.01129550000769,
+  "logical_cpus": 16
+}

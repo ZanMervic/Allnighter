@@ -1,0 +1,1907 @@
+{
+  "schema": {
+    "asin": "str",
+    "title": "str",
+    "imgUrl": "str",
+    "productURL": "str",
+    "stars": "float64",
+    "reviews": "int64",
+    "price": "float64",
+    "isBestSeller": "bool",
+    "boughtInLastMonth": "int64",
+    "categoryName": "str"
+  },
+  "counts": {
+    "rows": 2222742,
+    "positives": 6018,
+    "asin_missing": 0,
+    "title_missing": 0,
+    "imgUrl_missing": 0,
+    "isBestSeller_missing": 0,
+    "categoryName_missing": 0,
+    "image_invalid_url": 8
+  },
+  "title_char_quantiles": {
+    "0": 1.0,
+    "0.25": 78.0,
+    "0.5": 122.0,
+    "0.75": 160.0,
+    "0.9": 187.0,
+    "0.95": 194.0,
+    "0.99": 199.0,
+    "1": 1146.0
+  },
+  "purchase_value_counts": {
+    "0": 2061427,
+    "50": 63601,
+    "100": 44173,
+    "200": 17509,
+    "300": 9523,
+    "400": 5996,
+    "500": 4059,
+    "600": 2815,
+    "700": 2030,
+    "800": 1594,
+    "900": 1320,
+    "1000": 5424,
+    "2000": 1521,
+    "3000": 675,
+    "4000": 348,
+    "5000": 227,
+    "6000": 136,
+    "7000": 91,
+    "8000": 59,
+    "9000": 56,
+    "10000": 139,
+    "20000": 14,
+    "30000": 2,
+    "40000": 1,
+    "50000": 2
+  },
+  "purchase_quantiles": {
+    "0": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "0.75": 0.0,
+    "0.9": 0.0,
+    "0.95": 50.0,
+    "0.99": 400.0,
+    "1": 50000.0
+  },
+  "categories": [
+    {
+      "name": "Sports & Outdoors",
+      "rows": 826076,
+      "positives": 303,
+      "prevalence": 0.0003667943385354374
+    },
+    {
+      "name": "Skin Care",
+      "rows": 18755,
+      "positives": 58,
+      "prevalence": 0.0030925086643561715
+    },
+    {
+      "name": "Fragrances",
+      "rows": 18563,
+      "positives": 14,
+      "prevalence": 0.0007541884393686366
+    },
+    {
+      "name": "Make-up",
+      "rows": 18453,
+      "positives": 40,
+      "prevalence": 0.002167669213677993
+    },
+    {
+      "name": "Manicure & Pedicure Products",
+      "rows": 17212,
+      "positives": 47,
+      "prevalence": 0.0027306530327678366
+    },
+    {
+      "name": "Handmade Clothing, Shoes & Accessories",
+      "rows": 16707,
+      "positives": 8,
+      "prevalence": 0.00047884120428562876
+    },
+    {
+      "name": "Men",
+      "rows": 16384,
+      "positives": 147,
+      "prevalence": 0.00897216796875
+    },
+    {
+      "name": "Women",
+      "rows": 16284,
+      "positives": 183,
+      "prevalence": 0.011238025055268976
+    },
+    {
+      "name": "Handmade Gifts",
+      "rows": 15790,
+      "positives": 31,
+      "prevalence": 0.0019632678910702977
+    },
+    {
+      "name": "Handmade Artwork",
+      "rows": 15297,
+      "positives": 1,
+      "prevalence": 6.537229522128521e-05
+    },
+    {
+      "name": "Bath & Body",
+      "rows": 14880,
+      "positives": 24,
+      "prevalence": 0.0016129032258064516
+    },
+    {
+      "name": "Luggage and travel gear",
+      "rows": 14612,
+      "positives": 74,
+      "prevalence": 0.005064330687106488
+    },
+    {
+      "name": "Handmade Kitchen & Dining",
+      "rows": 14261,
+      "positives": 5,
+      "prevalence": 0.00035060654933034147
+    },
+    {
+      "name": "Hair Care",
+      "rows": 13584,
+      "positives": 10,
+      "prevalence": 0.0007361601884570083
+    },
+    {
+      "name": "Handmade Jewellery",
+      "rows": 12420,
+      "positives": 10,
+      "prevalence": 0.0008051529790660225
+    },
+    {
+      "name": "Boys",
+      "rows": 11784,
+      "positives": 87,
+      "prevalence": 0.007382892057026477
+    },
+    {
+      "name": "Baby",
+      "rows": 10833,
+      "positives": 188,
+      "prevalence": 0.01735438013477338
+    },
+    {
+      "name": "Girls",
+      "rows": 10027,
+      "positives": 77,
+      "prevalence": 0.007679265981849008
+    },
+    {
+      "name": "Handmade Home Décor",
+      "rows": 9503,
+      "positives": 2,
+      "prevalence": 0.0002104598547827002
+    },
+    {
+      "name": "Kids' Art & Craft Supplies",
+      "rows": 9481,
+      "positives": 41,
+      "prevalence": 0.0043244383503849805
+    },
+    {
+      "name": "Barebone PCs",
+      "rows": 9477,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Plants, Seeds & Bulbs",
+      "rows": 9466,
+      "positives": 25,
+      "prevalence": 0.0026410310585252483
+    },
+    {
+      "name": "Dolls & Accessories",
+      "rows": 9457,
+      "positives": 11,
+      "prevalence": 0.0011631595643438722
+    },
+    {
+      "name": "Pet Supplies",
+      "rows": 9430,
+      "positives": 284,
+      "prevalence": 0.03011664899257688
+    },
+    {
+      "name": "Scanners & Accessories",
+      "rows": 9422,
+      "positives": 1,
+      "prevalence": 0.00010613457864572278
+    },
+    {
+      "name": "Kids' Play Vehicles",
+      "rows": 9419,
+      "positives": 18,
+      "prevalence": 0.0019110308949994693
+    },
+    {
+      "name": "Garden Furniture & Accessories",
+      "rows": 9417,
+      "positives": 45,
+      "prevalence": 0.004778591908251036
+    },
+    {
+      "name": "Beer, Wine & Spirits",
+      "rows": 9414,
+      "positives": 30,
+      "prevalence": 0.0031867431485022306
+    },
+    {
+      "name": "Cycling Shoes",
+      "rows": 9412,
+      "positives": 1,
+      "prevalence": 0.00010624734381640459
+    },
+    {
+      "name": "Microphones",
+      "rows": 9392,
+      "positives": 7,
+      "prevalence": 0.0007453151618398638
+    },
+    {
+      "name": "Piano & Keyboard",
+      "rows": 9385,
+      "positives": 6,
+      "prevalence": 0.0006393180607352157
+    },
+    {
+      "name": "Guitars & Gear",
+      "rows": 9382,
+      "positives": 35,
+      "prevalence": 0.003730547857599659
+    },
+    {
+      "name": "Toy Advent Calendars",
+      "rows": 9376,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Jigsaws & Puzzles",
+      "rows": 9376,
+      "positives": 9,
+      "prevalence": 0.0009598976109215017
+    },
+    {
+      "name": "Flashes",
+      "rows": 9367,
+      "positives": 1,
+      "prevalence": 0.00010675776662752215
+    },
+    {
+      "name": "Fireplaces, Stoves & Accessories",
+      "rows": 9334,
+      "positives": 15,
+      "prevalence": 0.0016070280694236126
+    },
+    {
+      "name": "Car & Motorbike",
+      "rows": 9309,
+      "positives": 86,
+      "prevalence": 0.009238371468471372
+    },
+    {
+      "name": "Surveillance Cameras",
+      "rows": 9308,
+      "positives": 10,
+      "prevalence": 0.0010743446497636442
+    },
+    {
+      "name": "Rough Plumbing",
+      "rows": 9257,
+      "positives": 27,
+      "prevalence": 0.0029167116776493466
+    },
+    {
+      "name": "Keyboards, Mice & Input Devices",
+      "rows": 9252,
+      "positives": 10,
+      "prevalence": 0.00108084738434933
+    },
+    {
+      "name": "Computer Audio & Video Accessories",
+      "rows": 9214,
+      "positives": 3,
+      "prevalence": 0.00032559149120902974
+    },
+    {
+      "name": "Sports Toys & Outdoor",
+      "rows": 9197,
+      "positives": 58,
+      "prevalence": 0.006306404262259433
+    },
+    {
+      "name": "Sports Supplements",
+      "rows": 9166,
+      "positives": 1,
+      "prevalence": 0.00010909884355225835
+    },
+    {
+      "name": "Furniture & Lighting",
+      "rows": 9165,
+      "positives": 27,
+      "prevalence": 0.0029459901800327334
+    },
+    {
+      "name": "Games & Game Accessories",
+      "rows": 9159,
+      "positives": 35,
+      "prevalence": 0.003821377879681188
+    },
+    {
+      "name": "Storage & Organisation",
+      "rows": 9152,
+      "positives": 142,
+      "prevalence": 0.015515734265734266
+    },
+    {
+      "name": "Hi-Fi Receivers & Separates",
+      "rows": 9138,
+      "positives": 3,
+      "prevalence": 0.00032829940906106366
+    },
+    {
+      "name": "Soft Toys",
+      "rows": 9135,
+      "positives": 5,
+      "prevalence": 0.0005473453749315818
+    },
+    {
+      "name": "Building & Construction Toys",
+      "rows": 9125,
+      "positives": 3,
+      "prevalence": 0.00032876712328767124
+    },
+    {
+      "name": "Household Batteries, Chargers & Accessories",
+      "rows": 9112,
+      "positives": 2,
+      "prevalence": 0.00021949078138718174
+    },
+    {
+      "name": "Kids' Play Figures",
+      "rows": 9110,
+      "positives": 6,
+      "prevalence": 0.0006586169045005489
+    },
+    {
+      "name": "Pens, Pencils & Writing Supplies",
+      "rows": 9100,
+      "positives": 30,
+      "prevalence": 0.0032967032967032967
+    },
+    {
+      "name": "Networking Devices",
+      "rows": 9088,
+      "positives": 5,
+      "prevalence": 0.0005501760563380282
+    },
+    {
+      "name": "Light Bulbs",
+      "rows": 9070,
+      "positives": 12,
+      "prevalence": 0.001323042998897464
+    },
+    {
+      "name": "Baby & Toddler Toys",
+      "rows": 9058,
+      "positives": 22,
+      "prevalence": 0.002428792227864871
+    },
+    {
+      "name": "Binoculars, Telescopes & Optics",
+      "rows": 9031,
+      "positives": 6,
+      "prevalence": 0.0006643782526851954
+    },
+    {
+      "name": "Cables & Accessories",
+      "rows": 9029,
+      "positives": 13,
+      "prevalence": 0.0014398050725440248
+    },
+    {
+      "name": "Bird & Wildlife Care",
+      "rows": 8984,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Garden Décor",
+      "rows": 8970,
+      "positives": 30,
+      "prevalence": 0.0033444816053511705
+    },
+    {
+      "name": "Hobbies",
+      "rows": 8963,
+      "positives": 44,
+      "prevalence": 0.004909070623675109
+    },
+    {
+      "name": "Kids' Dress Up & Pretend Play",
+      "rows": 8952,
+      "positives": 37,
+      "prevalence": 0.004133154602323503
+    },
+    {
+      "name": "Remote & App-Controlled Devices",
+      "rows": 8917,
+      "positives": 13,
+      "prevalence": 0.001457889424694404
+    },
+    {
+      "name": "Construction Machinery",
+      "rows": 8906,
+      "positives": 2,
+      "prevalence": 0.00022456770716370987
+    },
+    {
+      "name": "Office Paper Products",
+      "rows": 8904,
+      "positives": 32,
+      "prevalence": 0.0035938903863432167
+    },
+    {
+      "name": "Outdoor Lighting",
+      "rows": 8895,
+      "positives": 9,
+      "prevalence": 0.001011804384485666
+    },
+    {
+      "name": "Media Streaming Devices",
+      "rows": 8889,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Headphones & Earphones",
+      "rows": 8878,
+      "positives": 12,
+      "prevalence": 0.0013516557783284523
+    },
+    {
+      "name": "Electrical Power Accessories",
+      "rows": 8862,
+      "positives": 3,
+      "prevalence": 0.00033852403520649965
+    },
+    {
+      "name": "Printers & Accessories",
+      "rows": 8821,
+      "positives": 10,
+      "prevalence": 0.0011336583153837433
+    },
+    {
+      "name": "CD, Disc & Tape Players",
+      "rows": 8798,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "GPS, Finders & Accessories",
+      "rows": 8798,
+      "positives": 11,
+      "prevalence": 0.0012502841554898842
+    },
+    {
+      "name": "Electronic Toys",
+      "rows": 8764,
+      "positives": 14,
+      "prevalence": 0.001597444089456869
+    },
+    {
+      "name": "PC Gaming Accessories",
+      "rows": 8740,
+      "positives": 6,
+      "prevalence": 0.0006864988558352403
+    },
+    {
+      "name": "Telephones, VoIP & Accessories",
+      "rows": 8729,
+      "positives": 5,
+      "prevalence": 0.0005728032993470042
+    },
+    {
+      "name": "Hi-Fi Speakers",
+      "rows": 8679,
+      "positives": 12,
+      "prevalence": 0.00138264777048047
+    },
+    {
+      "name": "Projectors",
+      "rows": 8661,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Storage & Home Organisation",
+      "rows": 8660,
+      "positives": 23,
+      "prevalence": 0.0026558891454965356
+    },
+    {
+      "name": "Motorbike Electrical & Batteries",
+      "rows": 8631,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Outdoor Cooking",
+      "rows": 8606,
+      "positives": 35,
+      "prevalence": 0.004066930048803161
+    },
+    {
+      "name": "Pools, Hot Tubs & Supplies",
+      "rows": 8605,
+      "positives": 25,
+      "prevalence": 0.002905287623474724
+    },
+    {
+      "name": "Hardware",
+      "rows": 8568,
+      "positives": 146,
+      "prevalence": 0.017040149393090568
+    },
+    {
+      "name": "Painting Supplies, Tools & Wall Treatments",
+      "rows": 8522,
+      "positives": 49,
+      "prevalence": 0.005749823984980052
+    },
+    {
+      "name": "Monitors",
+      "rows": 8392,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Health & Personal Care",
+      "rows": 8235,
+      "positives": 485,
+      "prevalence": 0.0588949605343048
+    },
+    {
+      "name": "Handmade",
+      "rows": 8126,
+      "positives": 5,
+      "prevalence": 0.0006153088850603003
+    },
+    {
+      "name": "String Lights",
+      "rows": 8103,
+      "positives": 2,
+      "prevalence": 0.0002468221646303838
+    },
+    {
+      "name": "Motorbike Handlebars, Controls & Grips",
+      "rows": 8088,
+      "positives": 1,
+      "prevalence": 0.00012363996043521266
+    },
+    {
+      "name": "Data Storage",
+      "rows": 8086,
+      "positives": 4,
+      "prevalence": 0.0004946821667078902
+    },
+    {
+      "name": "Computer Printers",
+      "rows": 8085,
+      "positives": 6,
+      "prevalence": 0.0007421150278293135
+    },
+    {
+      "name": "Garden Storage & Housing",
+      "rows": 8074,
+      "positives": 3,
+      "prevalence": 0.0003715630418627694
+    },
+    {
+      "name": "Agricultural Equipment & Supplies",
+      "rows": 8036,
+      "positives": 90,
+      "prevalence": 0.011199601791936287
+    },
+    {
+      "name": "Kitchen & Bath Fixtures",
+      "rows": 7902,
+      "positives": 36,
+      "prevalence": 0.004555808656036446
+    },
+    {
+      "name": "Wearable Technology",
+      "rows": 7801,
+      "positives": 30,
+      "prevalence": 0.0038456608127163186
+    },
+    {
+      "name": "Tablets",
+      "rows": 7791,
+      "positives": 24,
+      "prevalence": 0.0030804774740084712
+    },
+    {
+      "name": "Small Kitchen Appliances",
+      "rows": 7752,
+      "positives": 70,
+      "prevalence": 0.009029927760577915
+    },
+    {
+      "name": "Camera & Photo Accessories",
+      "rows": 7664,
+      "positives": 71,
+      "prevalence": 0.009264091858037579
+    },
+    {
+      "name": "School & Educational Supplies",
+      "rows": 7653,
+      "positives": 24,
+      "prevalence": 0.0031360250882007056
+    },
+    {
+      "name": "Garden Tools & Watering Equipment",
+      "rows": 7469,
+      "positives": 27,
+      "prevalence": 0.0036149417592716564
+    },
+    {
+      "name": "Large Appliances",
+      "rows": 7463,
+      "positives": 139,
+      "prevalence": 0.018625217740854884
+    },
+    {
+      "name": "Mobile Phones & Smartphones",
+      "rows": 7439,
+      "positives": 2,
+      "prevalence": 0.00026885334050275576
+    },
+    {
+      "name": "Birthday Gifts",
+      "rows": 7413,
+      "positives": 5,
+      "prevalence": 0.0006744907594765951
+    },
+    {
+      "name": "Office Supplies",
+      "rows": 7382,
+      "positives": 107,
+      "prevalence": 0.01449471687889461
+    },
+    {
+      "name": "Synthesisers, Samplers & Digital Instruments",
+      "rows": 7353,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Desktop PCs",
+      "rows": 7344,
+      "positives": 1,
+      "prevalence": 0.00013616557734204794
+    },
+    {
+      "name": "Laptops",
+      "rows": 7247,
+      "positives": 2,
+      "prevalence": 0.00027597626604112044
+    },
+    {
+      "name": "Radios & Boomboxes",
+      "rows": 7183,
+      "positives": 4,
+      "prevalence": 0.0005568703884170959
+    },
+    {
+      "name": "Indoor Lighting",
+      "rows": 7177,
+      "positives": 22,
+      "prevalence": 0.0030653476382889785
+    },
+    {
+      "name": "Snow Sledding Equipment",
+      "rows": 7124,
+      "positives": 2,
+      "prevalence": 0.00028074115665356543
+    },
+    {
+      "name": "Vacuums & Floorcare",
+      "rows": 6927,
+      "positives": 25,
+      "prevalence": 0.003609065973726
+    },
+    {
+      "name": "KVM Switches",
+      "rows": 6923,
+      "positives": 1,
+      "prevalence": 0.0001444460494005489
+    },
+    {
+      "name": "Handmade Home & Kitchen Products",
+      "rows": 6882,
+      "positives": 44,
+      "prevalence": 0.006393490264458007
+    },
+    {
+      "name": "Car & Vehicle Electronics",
+      "rows": 6841,
+      "positives": 45,
+      "prevalence": 0.006577985674608975
+    },
+    {
+      "name": "Customers' Most Loved",
+      "rows": 6830,
+      "positives": 109,
+      "prevalence": 0.01595900439238653
+    },
+    {
+      "name": "Basketball Footwear",
+      "rows": 6697,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Coffee, Tea & Espresso",
+      "rows": 6570,
+      "positives": 32,
+      "prevalence": 0.004870624048706241
+    },
+    {
+      "name": "Smartwatches",
+      "rows": 6569,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Gardening",
+      "rows": 6486,
+      "positives": 70,
+      "prevalence": 0.010792476102374344
+    },
+    {
+      "name": "Table Tennis",
+      "rows": 6486,
+      "positives": 9,
+      "prevalence": 0.0013876040703052729
+    },
+    {
+      "name": "Safety & Security",
+      "rows": 6472,
+      "positives": 40,
+      "prevalence": 0.006180469715698393
+    },
+    {
+      "name": "Power & Hand Tools",
+      "rows": 6455,
+      "positives": 243,
+      "prevalence": 0.037645236250968245
+    },
+    {
+      "name": "Home Audio Record Players",
+      "rows": 6373,
+      "positives": 1,
+      "prevalence": 0.00015691197238349287
+    },
+    {
+      "name": "Bedding Collections",
+      "rows": 6298,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Grocery",
+      "rows": 6277,
+      "positives": 313,
+      "prevalence": 0.049864584992830974
+    },
+    {
+      "name": "Electrical",
+      "rows": 6244,
+      "positives": 28,
+      "prevalence": 0.004484304932735426
+    },
+    {
+      "name": "Computer Screws",
+      "rows": 6191,
+      "positives": 1,
+      "prevalence": 0.00016152479405588758
+    },
+    {
+      "name": "Portable Sound & Video Products",
+      "rows": 5940,
+      "positives": 7,
+      "prevalence": 0.0011784511784511784
+    },
+    {
+      "name": "Beauty",
+      "rows": 5872,
+      "positives": 24,
+      "prevalence": 0.004087193460490463
+    },
+    {
+      "name": "Living Room Furniture",
+      "rows": 5858,
+      "positives": 25,
+      "prevalence": 0.004267668146124957
+    },
+    {
+      "name": "External Optical Drives",
+      "rows": 5826,
+      "positives": 3,
+      "prevalence": 0.0005149330587023687
+    },
+    {
+      "name": "Arts & Crafts",
+      "rows": 5756,
+      "positives": 163,
+      "prevalence": 0.028318276580959
+    },
+    {
+      "name": "Building Supplies",
+      "rows": 5681,
+      "positives": 93,
+      "prevalence": 0.01637035733145573
+    },
+    {
+      "name": "Network Cards",
+      "rows": 5677,
+      "positives": 1,
+      "prevalence": 0.00017614937466971993
+    },
+    {
+      "name": "External Sound Cards",
+      "rows": 5649,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Motorbike Batteries",
+      "rows": 5248,
+      "positives": 2,
+      "prevalence": 0.00038109756097560977
+    },
+    {
+      "name": "Signs & Plaques",
+      "rows": 5227,
+      "positives": 1,
+      "prevalence": 0.0001913143294432753
+    },
+    {
+      "name": "PC & Video Games",
+      "rows": 5216,
+      "positives": 136,
+      "prevalence": 0.02607361963190184
+    },
+    {
+      "name": "Motorbike Lighting",
+      "rows": 5201,
+      "positives": 3,
+      "prevalence": 0.0005768121515093252
+    },
+    {
+      "name": "Radio Communication",
+      "rows": 5180,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Learning & Education Toys",
+      "rows": 5148,
+      "positives": 19,
+      "prevalence": 0.003690753690753691
+    },
+    {
+      "name": "Hi-Fi & Home Audio Accessories",
+      "rows": 4972,
+      "positives": 9,
+      "prevalence": 0.0018101367658889783
+    },
+    {
+      "name": "Bedroom Furniture",
+      "rows": 4759,
+      "positives": 18,
+      "prevalence": 0.003782307207396512
+    },
+    {
+      "name": "Tripods & Monopods",
+      "rows": 4729,
+      "positives": 4,
+      "prevalence": 0.0008458447874814971
+    },
+    {
+      "name": "Tennis Shoes",
+      "rows": 4669,
+      "positives": 1,
+      "prevalence": 0.00021417862497322766
+    },
+    {
+      "name": "Handmade Baby Products",
+      "rows": 4630,
+      "positives": 4,
+      "prevalence": 0.0008639308855291577
+    },
+    {
+      "name": "Headphones, Earphones & Accessories",
+      "rows": 4506,
+      "positives": 3,
+      "prevalence": 0.0006657789613848203
+    },
+    {
+      "name": "Heating, Cooling & Air Quality",
+      "rows": 4469,
+      "positives": 23,
+      "prevalence": 0.005146565227120161
+    },
+    {
+      "name": "Professional Education Supplies",
+      "rows": 4466,
+      "positives": 6,
+      "prevalence": 0.0013434841021047917
+    },
+    {
+      "name": "Monitor Accessories",
+      "rows": 4267,
+      "positives": 1,
+      "prevalence": 0.00023435669088352472
+    },
+    {
+      "name": "Cushions & Accessories",
+      "rows": 4223,
+      "positives": 6,
+      "prevalence": 0.0014207909069381957
+    },
+    {
+      "name": "Mobile Phones & Communication",
+      "rows": 4205,
+      "positives": 37,
+      "prevalence": 0.008799048751486327
+    },
+    {
+      "name": "Motorbike Instruments",
+      "rows": 4162,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Boxing Shoes",
+      "rows": 4069,
+      "positives": 3,
+      "prevalence": 0.0007372818874416319
+    },
+    {
+      "name": "Rugs, Pads & Protectors",
+      "rows": 4025,
+      "positives": 9,
+      "prevalence": 0.0022360248447204968
+    },
+    {
+      "name": "3D Printing & Scanning",
+      "rows": 4022,
+      "positives": 2,
+      "prevalence": 0.0004972650422675286
+    },
+    {
+      "name": "Home Cinema, TV & Video",
+      "rows": 4020,
+      "positives": 23,
+      "prevalence": 0.0057213930348258705
+    },
+    {
+      "name": "Hallway Furniture",
+      "rows": 3919,
+      "positives": 7,
+      "prevalence": 0.001786169941311559
+    },
+    {
+      "name": "Outdoor Rope Lights",
+      "rows": 3911,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Uninterruptible Power Supply Units & Accessories",
+      "rows": 3649,
+      "positives": 1,
+      "prevalence": 0.0002740476842970677
+    },
+    {
+      "name": "Office Electronics",
+      "rows": 3583,
+      "positives": 27,
+      "prevalence": 0.007535584705554005
+    },
+    {
+      "name": "Lenses",
+      "rows": 3135,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Bedding & Linen",
+      "rows": 3115,
+      "positives": 6,
+      "prevalence": 0.0019261637239165329
+    },
+    {
+      "name": "Ballet & Dancing Footwear",
+      "rows": 2982,
+      "positives": 2,
+      "prevalence": 0.0006706908115358819
+    },
+    {
+      "name": "Men's Sports & Outdoor Shoes",
+      "rows": 2866,
+      "positives": 22,
+      "prevalence": 0.007676203768318213
+    },
+    {
+      "name": "External TV Tuners & Video Capture Cards",
+      "rows": 2726,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Bathroom Furniture",
+      "rows": 2627,
+      "positives": 10,
+      "prevalence": 0.003806623524933384
+    },
+    {
+      "name": "Recording & Computer",
+      "rows": 2567,
+      "positives": 8,
+      "prevalence": 0.0031164783794312427
+    },
+    {
+      "name": "DJ & VJ Equipment",
+      "rows": 2503,
+      "positives": 15,
+      "prevalence": 0.0059928086296444265
+    },
+    {
+      "name": "Karaoke Equipment",
+      "rows": 2480,
+      "positives": 1,
+      "prevalence": 0.0004032258064516129
+    },
+    {
+      "name": "Ironing & Steamers",
+      "rows": 2464,
+      "positives": 15,
+      "prevalence": 0.006087662337662338
+    },
+    {
+      "name": "Climbing Footwear",
+      "rows": 2177,
+      "positives": 1,
+      "prevalence": 0.00045934772622875517
+    },
+    {
+      "name": "Made in Italy Handmade",
+      "rows": 2152,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Home Entertainment Furniture",
+      "rows": 2091,
+      "positives": 7,
+      "prevalence": 0.003347680535628886
+    },
+    {
+      "name": "Home Office Furniture",
+      "rows": 2027,
+      "positives": 1,
+      "prevalence": 0.000493339911198816
+    },
+    {
+      "name": "Women's Sports & Outdoor Shoes",
+      "rows": 1958,
+      "positives": 20,
+      "prevalence": 0.010214504596527068
+    },
+    {
+      "name": "Ski Clothing",
+      "rows": 1908,
+      "positives": 3,
+      "prevalence": 0.0015723270440251573
+    },
+    {
+      "name": "SIM Cards",
+      "rows": 1743,
+      "positives": 1,
+      "prevalence": 0.0005737234652897303
+    },
+    {
+      "name": "Mowers & Outdoor Power Tools",
+      "rows": 1705,
+      "positives": 3,
+      "prevalence": 0.0017595307917888563
+    },
+    {
+      "name": "Dining Room Furniture",
+      "rows": 1651,
+      "positives": 5,
+      "prevalence": 0.0030284675953967293
+    },
+    {
+      "name": "Digital Cameras",
+      "rows": 1463,
+      "positives": 4,
+      "prevalence": 0.002734107997265892
+    },
+    {
+      "name": "Cookware",
+      "rows": 1440,
+      "positives": 9,
+      "prevalence": 0.00625
+    },
+    {
+      "name": "Downhill Ski Boots",
+      "rows": 1279,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Kitchen Storage & Organisation",
+      "rows": 1233,
+      "positives": 5,
+      "prevalence": 0.0040551500405515
+    },
+    {
+      "name": "Action Cameras",
+      "rows": 1014,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Film Cameras",
+      "rows": 1000,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Snowboard Boots",
+      "rows": 961,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Boxes & Organisers",
+      "rows": 847,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Digital Frames",
+      "rows": 772,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Mattress Pads & Toppers",
+      "rows": 768,
+      "positives": 5,
+      "prevalence": 0.006510416666666667
+    },
+    {
+      "name": "Snowboard Bindings",
+      "rows": 713,
+      "positives": 1,
+      "prevalence": 0.001402524544179523
+    },
+    {
+      "name": "Curtain & Blind Accessories",
+      "rows": 706,
+      "positives": 4,
+      "prevalence": 0.0056657223796034
+    },
+    {
+      "name": "Home Bar Furniture",
+      "rows": 688,
+      "positives": 2,
+      "prevalence": 0.0029069767441860465
+    },
+    {
+      "name": "Luxury Food & Drink",
+      "rows": 676,
+      "positives": 14,
+      "prevalence": 0.020710059171597635
+    },
+    {
+      "name": "Snowboards",
+      "rows": 640,
+      "positives": 2,
+      "prevalence": 0.003125
+    },
+    {
+      "name": "Tablet Accessories",
+      "rows": 529,
+      "positives": 4,
+      "prevalence": 0.007561436672967864
+    },
+    {
+      "name": "Bass Guitars & Gear",
+      "rows": 519,
+      "positives": 4,
+      "prevalence": 0.007707129094412331
+    },
+    {
+      "name": "Coffee & Espresso Machines",
+      "rows": 514,
+      "positives": 4,
+      "prevalence": 0.007782101167315175
+    },
+    {
+      "name": "Kitchen Tools & Gadgets",
+      "rows": 511,
+      "positives": 2,
+      "prevalence": 0.003913894324853229
+    },
+    {
+      "name": "Motorbike Clothing",
+      "rows": 484,
+      "positives": 9,
+      "prevalence": 0.01859504132231405
+    },
+    {
+      "name": "Camcorders",
+      "rows": 470,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Thermometers & Meteorological Instruments",
+      "rows": 437,
+      "positives": 2,
+      "prevalence": 0.004576659038901602
+    },
+    {
+      "name": "Motorbike Accessories",
+      "rows": 431,
+      "positives": 3,
+      "prevalence": 0.0069605568445475635
+    },
+    {
+      "name": "Lab & Scientific Products",
+      "rows": 427,
+      "positives": 1,
+      "prevalence": 0.00234192037470726
+    },
+    {
+      "name": "Golf Shoes",
+      "rows": 414,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Bathroom Linen",
+      "rows": 404,
+      "positives": 5,
+      "prevalence": 0.012376237623762377
+    },
+    {
+      "name": "Equestrian Sports Boots",
+      "rows": 399,
+      "positives": 1,
+      "prevalence": 0.002506265664160401
+    },
+    {
+      "name": "USB Gadgets",
+      "rows": 342,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Streaming Clients",
+      "rows": 325,
+      "positives": 1,
+      "prevalence": 0.003076923076923077
+    },
+    {
+      "name": "Cricket Shoes",
+      "rows": 287,
+      "positives": 1,
+      "prevalence": 0.003484320557491289
+    },
+    {
+      "name": "PA & Stage",
+      "rows": 276,
+      "positives": 3,
+      "prevalence": 0.010869565217391304
+    },
+    {
+      "name": "Home Fragrance",
+      "rows": 261,
+      "positives": 3,
+      "prevalence": 0.011494252873563218
+    },
+    {
+      "name": "Motherboards",
+      "rows": 259,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Motorbike Exhaust & Exhaust Systems",
+      "rows": 258,
+      "positives": 1,
+      "prevalence": 0.003875968992248062
+    },
+    {
+      "name": "Children's Bedding",
+      "rows": 258,
+      "positives": 4,
+      "prevalence": 0.015503875968992248
+    },
+    {
+      "name": "Decorative Home Accessories",
+      "rows": 258,
+      "positives": 2,
+      "prevalence": 0.007751937984496124
+    },
+    {
+      "name": "General Music-Making Accessories",
+      "rows": 257,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "I/O Port Cards",
+      "rows": 257,
+      "positives": 1,
+      "prevalence": 0.0038910505836575876
+    },
+    {
+      "name": "Ski Goggles",
+      "rows": 256,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Skiing Poles",
+      "rows": 256,
+      "positives": 1,
+      "prevalence": 0.00390625
+    },
+    {
+      "name": "Professional Medical Supplies",
+      "rows": 256,
+      "positives": 7,
+      "prevalence": 0.02734375
+    },
+    {
+      "name": "Cutting Tools",
+      "rows": 255,
+      "positives": 2,
+      "prevalence": 0.00784313725490196
+    },
+    {
+      "name": "Outdoor Heaters & Fire Pits",
+      "rows": 255,
+      "positives": 2,
+      "prevalence": 0.00784313725490196
+    },
+    {
+      "name": "Test & Measurement",
+      "rows": 255,
+      "positives": 2,
+      "prevalence": 0.00784313725490196
+    },
+    {
+      "name": "Bathroom Lighting",
+      "rows": 254,
+      "positives": 2,
+      "prevalence": 0.007874015748031496
+    },
+    {
+      "name": "Mobile Phone Accessories",
+      "rows": 254,
+      "positives": 10,
+      "prevalence": 0.03937007874015748
+    },
+    {
+      "name": "Packaging & Shipping Supplies",
+      "rows": 254,
+      "positives": 2,
+      "prevalence": 0.007874015748031496
+    },
+    {
+      "name": "Ski Helmets",
+      "rows": 254,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Photo Frames",
+      "rows": 254,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Internal TV Tuner & Video Capture Cards",
+      "rows": 253,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Downhill Skis",
+      "rows": 252,
+      "positives": 1,
+      "prevalence": 0.003968253968253968
+    },
+    {
+      "name": "Adapters",
+      "rows": 251,
+      "positives": 3,
+      "prevalence": 0.01195219123505976
+    },
+    {
+      "name": "Motorbike Boots & Luggage",
+      "rows": 250,
+      "positives": 2,
+      "prevalence": 0.008
+    },
+    {
+      "name": "String Instruments",
+      "rows": 250,
+      "positives": 5,
+      "prevalence": 0.02
+    },
+    {
+      "name": "Wind Instruments",
+      "rows": 250,
+      "positives": 7,
+      "prevalence": 0.028
+    },
+    {
+      "name": "Calendars & Personal Organisers",
+      "rows": 250,
+      "positives": 4,
+      "prevalence": 0.016
+    },
+    {
+      "name": "Abrasive & Finishing Products",
+      "rows": 250,
+      "positives": 5,
+      "prevalence": 0.02
+    },
+    {
+      "name": "Motorbike Drive & Gears",
+      "rows": 250,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Motorbike Brakes",
+      "rows": 250,
+      "positives": 1,
+      "prevalence": 0.004
+    },
+    {
+      "name": "Drums & Percussion",
+      "rows": 250,
+      "positives": 4,
+      "prevalence": 0.016
+    },
+    {
+      "name": "Vases",
+      "rows": 250,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Graphics Cards",
+      "rows": 249,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "CPUs",
+      "rows": 249,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Motorbike Seat Covers",
+      "rows": 249,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Decking & Fencing",
+      "rows": 249,
+      "positives": 1,
+      "prevalence": 0.004016064257028112
+    },
+    {
+      "name": "Candles & Holders",
+      "rows": 249,
+      "positives": 1,
+      "prevalence": 0.004016064257028112
+    },
+    {
+      "name": "Darts & Dartboards",
+      "rows": 249,
+      "positives": 2,
+      "prevalence": 0.008032128514056224
+    },
+    {
+      "name": "Billiard, Snooker & Pool",
+      "rows": 249,
+      "positives": 8,
+      "prevalence": 0.0321285140562249
+    },
+    {
+      "name": "Hiking Hand & Foot Warmers",
+      "rows": 248,
+      "positives": 1,
+      "prevalence": 0.004032258064516129
+    },
+    {
+      "name": "Computer Memory",
+      "rows": 248,
+      "positives": 1,
+      "prevalence": 0.004032258064516129
+    },
+    {
+      "name": "3D Printers",
+      "rows": 248,
+      "positives": 1,
+      "prevalence": 0.004032258064516129
+    },
+    {
+      "name": "Tableware",
+      "rows": 248,
+      "positives": 6,
+      "prevalence": 0.024193548387096774
+    },
+    {
+      "name": "Doormats",
+      "rows": 248,
+      "positives": 1,
+      "prevalence": 0.004032258064516129
+    },
+    {
+      "name": "Power Supplies",
+      "rows": 247,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "USB Hubs",
+      "rows": 247,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Home Brewing & Wine Making",
+      "rows": 245,
+      "positives": 7,
+      "prevalence": 0.02857142857142857
+    },
+    {
+      "name": "Decorative Artificial Flora",
+      "rows": 245,
+      "positives": 2,
+      "prevalence": 0.00816326530612245
+    },
+    {
+      "name": "eBook Readers & Accessories",
+      "rows": 244,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Blank Media Cases & Wallets",
+      "rows": 243,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Inflatable Beds, Pillows & Accessories",
+      "rows": 243,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Gifts for Her",
+      "rows": 243,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Kitchen Linen",
+      "rows": 242,
+      "positives": 5,
+      "prevalence": 0.02066115702479339
+    },
+    {
+      "name": "Bowling",
+      "rows": 242,
+      "positives": 4,
+      "prevalence": 0.01652892561983471
+    },
+    {
+      "name": "Computer & Server Racks",
+      "rows": 242,
+      "positives": 1,
+      "prevalence": 0.004132231404958678
+    },
+    {
+      "name": "Hydraulics, Pneumatics & Plumbing",
+      "rows": 241,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Hockey Shoes",
+      "rows": 241,
+      "positives": 1,
+      "prevalence": 0.004149377593360996
+    },
+    {
+      "name": "Window Treatments",
+      "rows": 239,
+      "positives": 5,
+      "prevalence": 0.02092050209205021
+    },
+    {
+      "name": "Computers, Components & Accessories",
+      "rows": 236,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Bakeware",
+      "rows": 236,
+      "positives": 5,
+      "prevalence": 0.0211864406779661
+    },
+    {
+      "name": "Clocks",
+      "rows": 236,
+      "positives": 4,
+      "prevalence": 0.01694915254237288
+    },
+    {
+      "name": "Laptop Accessories",
+      "rows": 233,
+      "positives": 4,
+      "prevalence": 0.017167381974248927
+    },
+    {
+      "name": "Hard Drive Accessories",
+      "rows": 232,
+      "positives": 4,
+      "prevalence": 0.017241379310344827
+    },
+    {
+      "name": "Computer Memory Card Accessories",
+      "rows": 232,
+      "positives": 2,
+      "prevalence": 0.008620689655172414
+    },
+    {
+      "name": "Internal Optical Drives",
+      "rows": 231,
+      "positives": 1,
+      "prevalence": 0.004329004329004329
+    },
+    {
+      "name": "Motorbike Engines & Engine Parts",
+      "rows": 228,
+      "positives": 1,
+      "prevalence": 0.0043859649122807015
+    },
+    {
+      "name": "Computer Cases",
+      "rows": 222,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Industrial Electrical",
+      "rows": 219,
+      "positives": 2,
+      "prevalence": 0.0091324200913242
+    },
+    {
+      "name": "Trampolines & Accessories",
+      "rows": 218,
+      "positives": 2,
+      "prevalence": 0.009174311926605505
+    },
+    {
+      "name": "Bedding Accessories",
+      "rows": 203,
+      "positives": 4,
+      "prevalence": 0.019704433497536946
+    },
+    {
+      "name": "Art & Craft Supplies",
+      "rows": 200,
+      "positives": 4,
+      "prevalence": 0.02
+    },
+    {
+      "name": "Slipcovers",
+      "rows": 190,
+      "positives": 1,
+      "prevalence": 0.005263157894736842
+    },
+    {
+      "name": "Water Coolers, Filters & Cartridges",
+      "rows": 187,
+      "positives": 1,
+      "prevalence": 0.0053475935828877
+    },
+    {
+      "name": "Lights and switches",
+      "rows": 170,
+      "positives": 1,
+      "prevalence": 0.0058823529411764705
+    },
+    {
+      "name": "Mirrors",
+      "rows": 168,
+      "positives": 4,
+      "prevalence": 0.023809523809523808
+    },
+    {
+      "name": "Material Handling Products",
+      "rows": 160,
+      "positives": 4,
+      "prevalence": 0.025
+    },
+    {
+      "name": "Gifts for Him",
+      "rows": 160,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Home Entertainment",
+      "rows": 155,
+      "positives": 1,
+      "prevalence": 0.0064516129032258064
+    },
+    {
+      "name": "Boating Footwear",
+      "rows": 139,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Printer Accessories",
+      "rows": 130,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Motorbike Chassis",
+      "rows": 107,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Plugs",
+      "rows": 104,
+      "positives": 1,
+      "prevalence": 0.009615384615384616
+    },
+    {
+      "name": "Photo Printers",
+      "rows": 73,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Alexa Built-In Devices",
+      "rows": 69,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Torches",
+      "rows": 64,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Smart Home Security & Lighting",
+      "rows": 57,
+      "positives": 1,
+      "prevalence": 0.017543859649122806
+    },
+    {
+      "name": "Lighting",
+      "rows": 50,
+      "positives": 1,
+      "prevalence": 0.02
+    },
+    {
+      "name": "Smart Speakers",
+      "rows": 25,
+      "positives": 0,
+      "prevalence": 0.0
+    },
+    {
+      "name": "Cameras",
+      "rows": 12,
+      "positives": 0,
+      "prevalence": 0.0
+    }
+  ],
+  "examples": {
+    "positive": [
+      {
+        "asin": "B01HTH3C8S",
+        "title": "Anker Soundcore mini, Super-Portable Bluetooth Speaker with 15-Hour Playtime, 66-Foot Bluetooth Range, Wireless Speaker with Enhanced Bass, Noise-Cancelling Microphone, for Outdoor, Travel, Home",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B09B97BPSW",
+        "title": "Echo Dot Kids (5th generation, 2022 release) | Wi-Fi and Bluetooth smart speaker with Alexa | Designed for kids, with parental controls | Owl",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B09B8XRZYB",
+        "title": "Echo Dot Kids (5th generation, 2022 release) | Wi-Fi and Bluetooth smart speaker with Alexa | Designed for kids, with parental controls | Dragon",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B08L84ST93",
+        "title": "Bose Solo Soundbar Series II - TV Speaker with Bluetooth connectivity",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B08CMJ2YZX",
+        "title": "Sanyun SW208 3\" Active Bluetooth 5.0 Bookshelf Speakers – 60W Carbon Fiber Unit - Built-in 24bit DAC - Dynamic 3D Surround Sound – 2.0 Computer PC Monitor Gaming Speakers (Pair, White)",
+        "categoryName": "Hi-Fi Speakers"
+      }
+    ],
+    "unbadged": [
+      {
+        "asin": "B09B96TG33",
+        "title": "Echo Dot (5th generation, 2022 release) | Big vibrant sound Wi-Fi and Bluetooth smart speaker with Alexa | Charcoal",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B09B8YWXDF",
+        "title": "Echo Dot (5th generation, 2022 release) | Big vibrant sound Wi-Fi and Bluetooth smart speaker with Alexa | Deep Sea Blue",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B09B8T5VGV",
+        "title": "Echo Dot with clock (5th generation, 2022 release) | Bigger vibrant sound Wi-Fi and Bluetooth smart speaker and Alexa | Cloud Blue",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B09WX6QD65",
+        "title": "Introducing Echo Pop | Full sound compact Wi-Fi and Bluetooth smart speaker with Alexa | Charcoal",
+        "categoryName": "Hi-Fi Speakers"
+      },
+      {
+        "asin": "B09B97WSLF",
+        "title": "Echo Dot with clock (5th generation, 2022 release) | Bigger vibrant sound Wi-Fi and Bluetooth smart speaker and Alexa | Glacier White",
+        "categoryName": "Hi-Fi Speakers"
+      }
+    ]
+  },
+  "seconds": 29.32983009997406,
+  "purchase_warning": "Zeros are ambiguous; >0 values are reported counts, possibly rounded or censored. Snapshot reliability is unverified."
+}

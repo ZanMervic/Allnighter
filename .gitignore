@@ -1,0 +1,25 @@
+# Local source data, generated artifacts, and model downloads must stay out of Git.
+archive.zip
+artifacts/
+results/*
+!results/source_audit.json
+!results/source_identity.json
+!results/preliminary_audit.json
+!results/encoder_benchmark.json
+!results/protocol.json
+!results/environment-lock.txt
+!results/environment-gpu-lock
+!results/environment-gpu-lock.txt
+*.parquet
+*.npy
+*.npz
+*.faiss
+
+# Local Python environments and caches.
+.conda-env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
