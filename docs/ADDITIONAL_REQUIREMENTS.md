@@ -1,5 +1,7 @@
 # Updated scope and interpretation
 
+**2026-10-17 update:** `GPU_UPGRADE_TASK.md` now authorizes local LoRA+BCE training, CPU-compatible technical checks and, where compatible CUDA hardware is actually available, GPU smoke plus an initial 2-hour experiment. The prior instruction to stop execution is historical. Preserve the scientific requirements below and existing results; use new run directories. See `AGENT_HANDOFF.md` and `GPU_UPGRADE_STATUS.md` in this directory for the current workflow/status.
+
 The owner stopped experiment execution on 2026-10-16 and requested a runnable repository and complete GPU-machine handoff. Dataset auditing and a 512-title CPU benchmark completed; full preparation was interrupted and no held-out results exist. The recipient should execute the experiments when instructed, then replace the pending sections of `REPORT.md` using actual artifacts. Do not fabricate results or assume the pipeline has passed a real-data end-to-end run.
 
 The original specification is in `ORIGINAL_TASK.md`. These additions take precedence where interpretation differs:

@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from .embeddings import fingerprint_parquet
+from .embeddings import _validate_cached_vectors, fingerprint_parquet
 from .io_utils import atomic_write_json, ensure_directory, hash_file
 from .metrics import category_metrics, compute_metrics, deterministic_order, family_bootstrap_differences
 from .modeling import EmbeddingCandidateEngine, LexicalCandidateEngine, _candidate_id
@@ -27,19 +27,29 @@ def _metadata(parquet_path: Path) -> dict[str, np.ndarray]:
     return {name: np.asarray(table[name].to_pylist(), dtype=str) for name in table.column_names}
 
 
-def _labels_for_split(parquet_path: Path, expected_ids: np.ndarray, split: str) -> np.ndarray:
-    """Read labels for one split only; callers request test labels after the lock is persisted."""
+def _labels_for_split(
+    parquet_path: Path, expected_ids: np.ndarray, split: str, *, label_source_path: Path | None = None,
+) -> np.ndarray:
+    """Read labels only for the requested IDs; test callers run after the validation lock."""
     import pyarrow.dataset as ds
 
-    dataset = ds.dataset(str(parquet_path), format="parquet")
-    table = dataset.to_table(columns=["asin", "label"], filter=ds.field("split") == split)
+    source_path = Path(label_source_path or parquet_path)
+    dataset = ds.dataset(str(source_path), format="parquet")
+    requested = np.asarray(expected_ids, dtype=str)
+    if len(np.unique(requested)) != len(requested):
+        raise ValueError(f"Expected product IDs for split {split!r} are not unique.")
+    row_filter = (ds.field("split") == split) & ds.field("asin").isin(requested.tolist())
+    table = dataset.to_table(columns=["asin", "label"], filter=row_filter)
     ids = np.asarray(table["asin"].to_pylist(), dtype=str)
-    if not np.array_equal(ids, expected_ids):
-        raise RuntimeError(f"Label rows for split {split!r} do not align with the prepared metadata.")
-    labels = np.asarray(table["label"].to_numpy(zero_copy_only=False), dtype=np.int8)
-    if not np.isin(labels, (0, 1)).all():
+    raw_labels = table["label"].to_pylist()
+    label_by_id = dict(zip(ids.tolist(), raw_labels))
+    missing = [identifier for identifier in requested if identifier not in label_by_id]
+    if missing:
+        raise RuntimeError(f"Missing {split!r} labels for expected product IDs: {missing[:3]}.")
+    aligned = [label_by_id[identifier] for identifier in requested]
+    if any(label is None for label in aligned) or not np.isin(aligned, (0, 1)).all():
         raise ValueError(f"Split {split!r} contains a non-binary label.")
-    return labels
+    return np.asarray(aligned, dtype=np.int8)
 
 
 def _embedding_cache_path(config: dict[str, Any], subset_path: Path, model_spec: dict[str, Any]) -> tuple[Path, str]:
@@ -47,9 +57,29 @@ def _embedding_cache_path(config: dict[str, Any], subset_path: Path, model_spec:
     matrix = Path(config["models"]["cache_dir"]) / "embeddings" / f"{model_spec['name']}-{fingerprint[:20]}.npy"
     if not matrix.is_file():
         raise FileNotFoundError(f"Embedding cache is missing for {model_spec['name']}; run `python run.py embed` first: {matrix}")
+    metadata_path = matrix.with_suffix(".json")
+    if not metadata_path.is_file():
+        raise ValueError(f"Embedding cache metadata is missing for {model_spec['name']}: {metadata_path}")
+    with metadata_path.open("r", encoding="utf-8") as handle:
+        cache_metadata = json.load(handle)
+    batch_size = int(cache_metadata.get("batch_size", 0))
+    expected_batches = int(np.ceil(row_count / batch_size)) if batch_size > 0 else -1
+    if (
+        cache_metadata.get("fingerprint") != fingerprint
+        or int(cache_metadata.get("row_count", -1)) != row_count
+        or int(cache_metadata.get("dimension", -1)) != int(model_spec["dimension"])
+        or int(cache_metadata.get("completed_batches", -1)) != expected_batches
+    ):
+        raise ValueError(f"Embedding cache metadata is incomplete or incompatible for {model_spec['name']}: {metadata_path}")
+    if model_spec.get("adapter_path"):
+        from .training import adapter_sha256
+
+        if cache_metadata.get("adapter_sha256") != adapter_sha256(model_spec["adapter_path"]):
+            raise ValueError(f"Embedding cache adapter identity does not match {model_spec['name']}.")
     cached = np.load(matrix, mmap_mode="r")
     if cached.shape != (row_count, int(model_spec["dimension"])) or cached.dtype != np.float32:
         raise ValueError(f"Embedding matrix has unexpected shape/dtype: {cached.shape} {cached.dtype}.")
+    _validate_cached_vectors(cached, row_count, int(model_spec["dimension"]))
     return matrix, fingerprint
 
 
@@ -57,6 +87,7 @@ def _baseline_candidates(
     categories: np.ndarray,
     global_prior: float,
     category_priors: dict[str, float],
+    strength: float = 20.0,
 ) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]]]:
     n = len(categories)
     candidates: dict[str, np.ndarray] = {}
@@ -65,7 +96,7 @@ def _baseline_candidates(
         ("global_prevalence", {}, np.full(n, global_prior, dtype=np.float64)),
         (
             "category_smoothed_prior",
-            {"strength": 20},
+            {"strength": float(strength)},
             np.asarray([category_priors.get(category, global_prior) for category in categories], dtype=np.float64),
         ),
     )
@@ -83,7 +114,7 @@ def _build_engines(
     train_labels: np.ndarray,
 ) -> tuple[dict[str, Any], dict[str, np.ndarray], dict[str, str], dict[str, float]]:
     output_root = Path(config["output"]["root"])
-    subset_path = output_root / "subset.parquet"
+    subset_path = Path(config.get("prepared_data_root", output_root)) / "subset.parquet"
     evaluation_config = config["evaluation"]
     seed = int(config["experiment"]["seed"])
     train_categories = metadata["category_id"][train_rows]
@@ -106,6 +137,17 @@ def _build_engines(
             train_families, train_ids, train_titles, evaluation_config, seed,
         )
         engines[model_spec["name"]] = engine
+        head_config = evaluation_config.get("supervised_heads", {}).get(model_spec["name"])
+        if head_config:
+            from safetensors.numpy import load_file
+
+            head_path = Path(head_config["path"])
+            if not head_path.is_file():
+                raise FileNotFoundError(f"Configured supervised-head checkpoint is missing: {head_path}")
+            head_state = load_file(str(head_path))
+            engine.add_supervised_head(
+                str(head_config.get("family", "supervised_head")), head_state["weight"], head_state["bias"],
+            )
         timing[model_spec["name"]] = time.perf_counter() - started
         print(f"[evaluate] fitted {model_spec['name']} training references in {timing[model_spec['name']]:.1f}s", flush=True)
 
@@ -150,7 +192,7 @@ def _predict_candidates(
             category_priors[str(category)] = float(
                 (train_labels[train_mask].sum() + strength * global_prior) / (int(train_mask.sum()) + strength)
             )
-    baseline_scores, baseline_specs = _baseline_candidates(categories, global_prior, category_priors)
+    baseline_scores, baseline_specs = _baseline_candidates(categories, global_prior, category_priors, strength)
     scores.update(baseline_scores)
     specs.update(baseline_specs)
     return scores, specs
@@ -167,7 +209,7 @@ def _score_rows(
         spec = specs[candidate_id]
         metric_values = compute_metrics(
             identifiers, labels, scores[candidate_id],
-            classifier=spec["family"] == "logistic", ks=METRIC_KS,
+            classifier=bool(spec.get("classifier", False) or spec["family"] == "logistic"), ks=METRIC_KS,
         )
         result.append({**spec, "metrics": metric_values})
     return result
@@ -472,9 +514,16 @@ def _business_analysis(output_root: Path, test_ids: np.ndarray, test_categories:
     return result
 
 
-def evaluate(config: dict[str, Any], *, run_business: bool = False) -> dict[str, Any]:
+def evaluate(
+    config: dict[str, Any], *, run_business: bool = False,
+    deadline_monotonic: float | None = None,
+) -> dict[str, Any]:
     output_root = ensure_directory(config["output"]["root"])
-    subset_path = output_root / "subset.parquet"
+    completed_outputs = ["test_metrics.json", "test_scores.parquet", "top500_demo.csv", "evaluation_summary.json"]
+    if any((output_root / name).exists() for name in completed_outputs):
+        raise FileExistsError(f"Evaluation outputs already exist in {output_root}; choose a fresh output root rather than re-evaluating over them.")
+    prepared_root = Path(config.get("prepared_data_root", output_root))
+    subset_path = prepared_root / "subset.parquet"
     if not subset_path.is_file():
         raise FileNotFoundError(f"Prepared subset is missing: {subset_path}; run `python run.py prepare` first.")
     started = time.perf_counter()
@@ -545,6 +594,13 @@ def evaluate(config: dict[str, Any], *, run_business: bool = False) -> dict[str,
         print(f"[evaluate] selection lock written: {lock_path}", flush=True)
 
     # The locked candidate set is frozen before test predictions and test labels are accessed.
+    if deadline_monotonic is not None and time.monotonic() >= deadline_monotonic:
+        return {
+            "status": "budget_exhausted_after_selection",
+            "selection_lock": str(lock_path),
+            "test_labels_loaded": False,
+            "total_evaluation_seconds": time.perf_counter() - started,
+        }
     selected_rows = _selected_specs(lock)
     test_predictions, test_specs = _predict_candidates(engines, vectors_by_model, metadata, test_rows, train_labels)
     selected_ids = [record["candidate_id"] for record in selected_rows]
@@ -555,7 +611,11 @@ def evaluate(config: dict[str, Any], *, run_business: bool = False) -> dict[str,
 
     # Test labels are deliberately loaded only after the immutable validation lock exists.
     test_ids = metadata["asin"][test_rows]
-    test_labels = _labels_for_split(subset_path, test_ids, "test")
+    label_source = config.get("test_label_source_path")
+    test_labels = _labels_for_split(
+        subset_path, test_ids, "test",
+        label_source_path=Path(label_source) if label_source else None,
+    )
     test_categories = metadata["category_id"][test_rows]
     test_families = metadata["family_id"][test_rows]
     test_titles = metadata["title"][test_rows]
@@ -566,7 +626,7 @@ def evaluate(config: dict[str, Any], *, run_business: bool = False) -> dict[str,
         score_values = test_predictions[candidate_id]
         metrics = compute_metrics(
             test_ids, test_labels, score_values,
-            classifier=record["family"] == "logistic", ks=METRIC_KS,
+            classifier=bool(record.get("classifier", False) or record["family"] == "logistic"), ks=METRIC_KS,
         )
         per_category, macro_ap = category_metrics(test_ids, test_labels, score_values, test_categories, k=500)
         test_metrics[candidate_id] = {**record, "metrics": metrics, "macro_category_average_precision": macro_ap}
@@ -657,7 +717,7 @@ def evaluate(config: dict[str, Any], *, run_business: bool = False) -> dict[str,
         }
     atomic_write_json(output_root / "leave_top_positive_categories_out.json", positive_robustness)
 
-    models_to_save = {evidence_model}
+    models_to_save = set(configured_model_names) if config["evaluation"].get("save_all_train_references") else {evidence_model}
     if winner_model in vectors_by_model:
         models_to_save.add(winner_model)
     _save_train_references(output_root, metadata, train_rows, train_labels, models_to_save, vectors_by_model)
@@ -705,7 +765,7 @@ def evaluate(config: dict[str, Any], *, run_business: bool = False) -> dict[str,
     }
     atomic_write_json(output_root / "evaluation_summary.json", report)
     if run_business:
-        purchases_path = output_root / "purchase_subset.parquet"
+        purchases_path = prepared_root / "purchase_subset.parquet"
         if purchases_path.is_file():
             _business_analysis(output_root, test_ids, test_categories, winner_scores, purchases_path, int(config["experiment"]["seed"]))
         else:

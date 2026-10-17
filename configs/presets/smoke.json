@@ -1,0 +1,37 @@
+{
+  "name": "smoke",
+  "base_config": "../../configs/smoke.json",
+  "requires_cuda": false,
+  "run": {
+    "max_runtime_seconds": 1800,
+    "evaluation_reserve_seconds": 600,
+    "allow_cpu": true
+  },
+  "cohort": {},
+  "training": {
+    "method": "lora_bce",
+    "model_names": ["embeddinggemma2"],
+    "max_steps": 2,
+    "max_epochs": 1,
+    "max_seq_length": 96,
+    "lora_rank": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "micro_batch_size": 2,
+    "gradient_accumulation_steps": 1,
+    "adapter_learning_rate": 0.0001,
+    "head_learning_rate": 0.0003,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.0,
+    "positive_weight": "sqrt",
+    "positive_weight_cap": 20,
+    "gradient_clip_norm": 1.0,
+    "validation_interval_steps": 1,
+    "checkpoint_interval_steps": 1,
+    "early_stopping_patience": 2,
+    "evaluation_batch_size": 8,
+    "include_initial_checkpoint": false,
+    "representation_preservation_lambda": 0.0,
+    "selection_metric": "validation_ap"
+  }
+}

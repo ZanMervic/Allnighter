@@ -1,95 +1,51 @@
 # Bestseller discovery
 
-This project builds a local, reproducible catalog-ranking experiment from the Amazon UK product snapshot in `archive.zip`. It compares title-only retrieval and classification methods against the observed `isBestSeller` label, then applies the validation-locked winner to an unlabeled supplier catalog. The input archive is preserved; intermediate datasets, embeddings, evaluation results, and supplier rankings are local artifacts.
+A local research pipeline testing whether title-embedding proximity to known Amazon bestsellers adds information beyond category membership and lexical overlap. It supports frozen MiniLM/EmbeddingGemma retrieval and classifiers, plus **text-only EmbeddingGemma 2 LoRA+BCE**, evaluated with a supervised head and independently through adapted-embedding retrieval.
 
-**Execution stopped at the owner's request on 2026-10-16. No held-out model results are available.** Read the [GPU handoff](AGENT_HANDOFF.md), [agent instructions](AGENTS.md), [implementation and audit report](REPORT.md), and [additional requirements](docs/ADDITIONAL_REQUIREMENTS.md) before running the remaining experiments.
+The target is the observed `isBestSeller` badge. An unbadged product is not proven unsuccessful; similarity is not a calibrated sales probability. Snapshot evaluation does not demonstrate future sales or transfer to supplier catalogs.
 
 ## Setup
 
-Use Python 3.12. Create an environment with Conda or `venv`, then install the PyTorch build that matches the machine before installing the remaining dependencies. Choose the CPU or CUDA package for the actual operating system and hardware using the [official PyTorch installation selector](https://pytorch.org/get-started/locally/); install its matching `torch` and `torchvision` packages in the environment. The `embeddinggemma-2` loader uses bfloat16 only when CUDA supports it, otherwise it uses float32. It does not use fp16.
+Use a Python **3.12** venv or Conda environment. Install the PyTorch platform build first, then the project. On an NVIDIA machine with a compatible CUDA 13.0 driver:
 
-Windows PowerShell with Conda:
-
-```powershell
-conda create --prefix .conda-env python=3.12 -y
-conda activate .\.conda-env
-python -m pip install --upgrade pip
-# First install the torch/torchvision command selected for this machine at pytorch.org.
-python -m pip install -r requirements.txt
+```text
+python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+python -m pip install -e ".[dev]"
+python -m bestseller doctor
 ```
 
-Windows PowerShell with `venv`:
+See [SETUP.md](docs/SETUP.md) for Windows/Linux environment creation, CPU testing, GPU verification and troubleshooting. RTX 4060 execution was not tested on the original Intel Arc/CPU machine; [GPU_UPGRADE_STATUS.md](docs/GPU_UPGRADE_STATUS.md) records actual evidence.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-# First install the torch/torchvision command selected for this machine at pytorch.org.
-python -m pip install -r requirements.txt
-```
+Place **`archive.zip` beside `pyproject.toml` and `run.py`**. Its expected member is `amz_uk_processed_data.csv`; no extraction is needed. Transfer it separately because it is ignored by Git. Custom ZIP/CSV paths are supported through `--data` or `BESTSELLER_DATA`. See [DATA.md](docs/DATA.md) for the checksum, schema and split reuse.
 
-Linux with Conda:
-
-```bash
-conda create --prefix .conda-env python=3.12 -y
-conda activate ./.conda-env
-python -m pip install --upgrade pip
-# First install the torch/torchvision command selected for this machine at pytorch.org.
-python -m pip install -r requirements.txt
-```
-
-Linux with `venv`:
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-# First install the torch/torchvision command selected for this machine at pytorch.org.
-python -m pip install -r requirements.txt
-```
-
-Place the supplied `archive.zip` in the project root. It must contain `amz_uk_processed_data.csv`. The pinned public model revisions are fetched automatically on the first `embed` run and cached under `artifacts/models`; no model files should be copied into or committed with the source repository. To check the local setup and code without running a catalog experiment, run:
+## Run
 
 ```text
 python -m pytest -q
-python run.py --help
+python -m bestseller run --preset smoke
+python -m bestseller train --preset 2h --method lora_bce
+python -m bestseller train --preset 5h --method lora_bce
+python -m bestseller train --preset 24h --method lora_bce
 ```
 
-## Reproduction workflow
+Smoke uses synthetic data and actual model loading/training for technical validation; its metrics have no business meaning. Longer presets require CUDA by default. Budgets include re-embedding/evaluation with calibration and a reserve; they are targets, not guarantees.
 
-The primary GPU workflow runs both pinned encoders on the same 10% label-independent family sample using `configs/default.json`. It groups the full catalog before sampling and performs the optional descriptive purchase analysis only after validation selection is locked.
+Each unique directory under `runs` contains config/cohort identity, best/latest checkpoints, training history, validation lock, final metrics and `REPORT.md`. Valid existing data splits are reused. Test data never drives training or selection.
 
 ```text
-# Audit the source, then prepare, embed, and evaluate the matched cohort.
-python scripts/audit_source.py
-python run.py prepare --config configs/default.json
-python run.py embed --config configs/default.json
-python run.py evaluate --config configs/default.json --business
+python -m bestseller train --resume runs/<run_id>
+python -m bestseller evaluate --run-dir runs/<run_id>
+python -m bestseller predict --run-dir runs/<run_id> --input examples/supplier_products.csv --top-k 500 --scoring head
 ```
 
-Smaller CPU-budget configurations are available in `configs/minilm.json` and `configs/common.json`. Follow the nested-cohort instructions in [AGENT_HANDOFF.md](AGENT_HANDOFF.md) if using them; compare the two encoders within the common cohort rather than comparing its metrics directly with the larger cohort.
+Prediction also supports `adapted_knn`, `adapted_positive` and `frozen_knn` where available. Candidate CSVs need `product_id` and `title`, without labels. Adapted query/reference vectors are regenerated from the same selected adapter.
 
-The repository's run configs use automatic device selection. Set `models.device` to `cpu` to force CPU execution or `cuda` to require CUDA. Use a separate `output.root` for a materially different sample, model set, or experiment. The evaluator refuses to reuse a selection lock if the prepared subset, model caches, evaluation settings, or scoring implementation changed.
+## Documentation
 
-The primary command is `python run.py prepare|embed|evaluate|rank --config ...`. `prepare` streams the CSV member from the archive into a temporary SQLite database, parses only explicit binary labels, excludes invalid IDs/titles/labels and conflicting duplicate-ASIN labels, and groups product families over the full eligible catalog before sampling. Family hashes assign 70/15/15 train/validation/test splits and the sample independently of category or label. Splits are not stratified; the audit records realized prevalence and category counts. No normalized title or family may cross a split. `categoryName` is converted to a stable `category_id`. Purchase counts are stored separately and never enter model fitting or candidate selection.
+- [Agent handoff](docs/AGENT_HANDOFF.md): complete workflow and repository map.
+- [Training](docs/TRAINING.md): losses, presets, memory controls and resume.
+- [Evaluation](docs/EVALUATION.md): matched baselines, selection and interpretation.
+- [Execution status](docs/GPU_UPGRADE_STATUS.md): actual checks and remaining GPU work.
+- [Current task](docs/GPU_UPGRADE_TASK.md) and [scientific requirements](docs/ADDITIONAL_REQUIREMENTS.md).
 
-`embed` writes resumable float32 memmap caches fingerprinted by product IDs, cleaned titles, pinned model revision, prompt, and dimension. Embeddings are truncated before L2 normalization; checkpoints validate finite, unit-length vectors. `evaluate` fits indexes and classifiers on training rows, scores all candidates on validation, writes `selection_lock.json`, then generates test predictions and only then loads test labels. It compares global/category priors, exact TF-IDF cosine, MiniLM and Gemma neighbor/retrieval candidates, and frozen-embedding logistic regression. Product and family ties use a stable product-ID hash. Large reference sets use FAISS HNSW and report sampled recall against exact search.
-
-Evaluation outputs include the complete validation candidate table, frozen selection lock, selected test metrics and category metrics, paired family-bootstrap differences, category-robustness diagnostics, model-comparison and ranking plots, a top-500 test demonstration with nearest positive examples, and runtime/index details. The optional `--business` analysis compares the locked winner's test top-500 with uniform-random and category-matched test rows. A recorded zero is counted separately as ambiguous; only nonzero reported purchase values are summarized as observed volume. None of these fields are used for fitting or ranking.
-
-## Ranking a supplier catalog
-
-The supplier file needs `product_id` and `title`; `category_id`, `categoryName`, and `price` are optional. Any supplier label-like columns are ignored. Known category names are mapped with the preparation audit; unseen categories use the model's documented global-prior or global-neighbor fallback.
-
-```text
-python run.py rank --config configs/default.json --input examples/supplier_products.csv --output artifacts/supplier_ranked.csv
-python run.py rank --config configs/default.json --input examples/supplier_products.csv --output artifacts/supplier_ranked.csv --top-k 1000 --neighbors 5
-```
-
-The output is sorted by score and includes rank, the top-500 recommendation flag by default, the locked score/method, a reliability note, and nearest training bestseller IDs, titles, and similarities. `--top-k` changes the number of supplier rows flagged as recommendations; `--neighbors` changes the number of evidence products attached to each row.
-
-## Interpretation limits and extensions
-
-The label is a snapshot badge, not a durable demand or causal outcome. A missing badge is treated as an observed negative only after strict parsing, and badge text removal is explicit and auditable. Validation selection over many candidates can be optimistic; the untouched test split is used for final estimates. Category-aware score corrections and neighbor methods are training-only heuristics, and their fallback and tie rates should be reported with ranking metrics. HNSW recall measured against a sample of training queries may be optimistic for future supplier catalogs.
-
-The current pipeline uses frozen encoders and logistic regression; LoRA fine-tuning is a future extension, not part of this run. If added, use ranks 8 or 16 with binary cross-entropy as the default objective. Category-aware pairwise training remains experimental and must be evaluated with the same family split and validation-lock protocol.
+The original `run.py prepare|embed|evaluate|rank` interface remains available. Root [REPORT.md](REPORT.md) and [AGENT_HANDOFF.md](AGENT_HANDOFF.md) preserve historical audit/handoff information. No commit or push is performed automatically.

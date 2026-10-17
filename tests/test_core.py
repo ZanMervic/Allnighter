@@ -10,7 +10,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from bestseller_discovery.data import parse_label, prepare_dataset, stable_sample_family, stable_split_for_family
+from bestseller_discovery.data import parse_label, prepare_or_reuse_dataset, stable_sample_family, stable_split_for_family
 from bestseller_discovery.config import load_config
 from bestseller_discovery.embeddings import assert_cache_compatible, fingerprint_parquet, normalize_vectors
 from bestseller_discovery.metrics import compute_metrics
@@ -166,6 +166,12 @@ def test_parquet_cache_fingerprint_tracks_order_and_text_content(tmp_path) -> No
 def test_prepare_tiny_zip_groups_and_splits_full_manifest(tmp_path) -> None:
     archive = tmp_path / "mini.zip"
     output = tmp_path / "artifacts"
+    model_cache = output / "models" / "cached-model"
+    smoke_outputs = output / "smoke"
+    model_cache.mkdir(parents=True)
+    smoke_outputs.mkdir(parents=True)
+    (model_cache / "sentinel.txt").write_text("keep", encoding="utf-8")
+    (smoke_outputs / "sentinel.txt").write_text("keep", encoding="utf-8")
     columns = ["asin", "title", "imgUrl", "categoryName", "isBestSeller", "boughtInLastMonth"]
     rows = [
         ["A000000001", "Acme Premium Cotton Wireless Bluetooth Headphones", "image-1", "Audio", "1", "12"],
@@ -218,7 +224,10 @@ def test_prepare_tiny_zip_groups_and_splits_full_manifest(tmp_path) -> None:
             },
         },
     }
-    audit = prepare_dataset(config)
+    audit = prepare_or_reuse_dataset(config)
+    assert audit["reused"] is False
+    assert (model_cache / "sentinel.txt").read_text(encoding="utf-8") == "keep"
+    assert (smoke_outputs / "sentinel.txt").read_text(encoding="utf-8") == "keep"
     manifest = pq.read_table(output / "full_manifest.parquet").to_pandas()
     subset = pq.read_table(output / "subset.parquet").to_pandas()
 

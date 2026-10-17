@@ -59,6 +59,8 @@ def _validate_cached_vectors(matrix: Any, row_count: int, dimension: int, chunk_
 def fingerprint_parquet(parquet_path: str | Path, model_spec: dict[str, Any]) -> tuple[str, int]:
     import pyarrow.parquet as pq
 
+    from .training import adapter_sha256
+
     digest = hashlib.sha256()
     count = 0
     parquet = pq.ParquetFile(parquet_path)
@@ -71,18 +73,27 @@ def fingerprint_parquet(parquet_path: str | Path, model_spec: dict[str, Any]) ->
                 digest.update(len(encoded).to_bytes(8, "little"))
                 digest.update(encoded)
             count += 1
-    config_bytes = json.dumps(
-        {
+    config_payload = {
             "model_id": model_spec["model_id"],
             "revision": model_spec["revision"],
             "prompt_name": model_spec.get("prompt_name"),
             "prompt_text": model_spec.get("prompt_text", ""),
             "dimension": int(model_spec["dimension"]),
             "symmetric_prompt": True,
-        },
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
+        }
+    # Keep the original frozen-model fingerprint stable. Add identity inputs only for
+    # model specs that opt into the extended preprocessing/adapter path.
+    for key in ("max_seq_length", "preprocessing_version"):
+        if key in model_spec:
+            config_payload[key] = model_spec[key]
+    adapter_path = model_spec.get("adapter_path")
+    if adapter_path:
+        actual_adapter_hash = adapter_sha256(adapter_path)
+        expected_adapter_hash = model_spec.get("adapter_sha256")
+        if expected_adapter_hash and str(expected_adapter_hash) != actual_adapter_hash:
+            raise ValueError("Saved adapter contents changed after the model spec was fingerprinted.")
+        config_payload["adapter_sha256"] = actual_adapter_hash
+    config_bytes = json.dumps(config_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     digest.update(len(config_bytes).to_bytes(8, "little"))
     digest.update(config_bytes)
     return digest.hexdigest(), count
@@ -114,11 +125,16 @@ def _load_sentence_transformer(model_spec: dict[str, Any], config: dict[str, Any
     if prompt_name:
         kwargs["prompts"] = {prompt_name: model_spec.get("prompt_text", "")}
         kwargs["default_prompt_name"] = prompt_name
-    if model_spec["name"] == "embeddinggemma2":
+    if model_spec["model_id"] == "google/embeddinggemma-2":
         dtype = torch.bfloat16 if device.startswith("cuda") and torch.cuda.is_bf16_supported() else torch.float32
         kwargs["model_kwargs"] = {"torch_dtype": dtype}
         kwargs["config_kwargs"] = {"vision_config": None, "audio_config": None}
-    return SentenceTransformer(model_spec["model_id"], **kwargs)
+    model = SentenceTransformer(model_spec["model_id"], **kwargs)
+    if model_spec.get("adapter_path"):
+        model.load_adapter(str(model_spec["adapter_path"]))
+    if model_spec.get("max_seq_length"):
+        model.max_seq_length = int(model_spec["max_seq_length"])
+    return model
 
 
 def _expected_cache_metadata(
@@ -131,7 +147,7 @@ def _expected_cache_metadata(
             package_versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
             package_versions[package] = None
-    return {
+    metadata = {
         "format_version": 1,
         "fingerprint": fingerprint,
         "row_count": row_count,
@@ -149,15 +165,28 @@ def _expected_cache_metadata(
         "dtype": "float32",
         "normalized_after_truncation": True,
     }
+    if "max_seq_length" in model_spec:
+        metadata["max_seq_length"] = int(model_spec["max_seq_length"])
+    if "preprocessing_version" in model_spec:
+        metadata["preprocessing_version"] = model_spec["preprocessing_version"]
+    if model_spec.get("adapter_path"):
+        from .training import adapter_sha256
+
+        metadata["adapter_sha256"] = adapter_sha256(model_spec["adapter_path"])
+    return metadata
 
 
-def embed_parquet(config: dict[str, Any], model_spec: dict[str, Any], parquet_path: str | Path | None = None) -> Path:
+def embed_parquet(
+    config: dict[str, Any], model_spec: dict[str, Any], parquet_path: str | Path | None = None,
+    *, deadline_monotonic: float | None = None,
+) -> Path:
     import numpy as np
     import pyarrow.parquet as pq
     import torch
 
     output_root = Path(config["output"]["root"])
-    subset_path = Path(parquet_path or (output_root / "subset.parquet"))
+    prepared_root = Path(config.get("prepared_data_root", output_root))
+    subset_path = Path(parquet_path or (prepared_root / "subset.parquet"))
     if not subset_path.is_file():
         raise FileNotFoundError(f"Prepared subset not found: {subset_path}; run `python run.py prepare` first.")
     batch_size = int(config["models"].get("batch_size", 32))
@@ -166,7 +195,8 @@ def embed_parquet(config: dict[str, Any], model_spec: dict[str, Any], parquet_pa
     num_threads = int(config["experiment"].get("torch_num_threads", 8))
     torch.set_num_threads(num_threads)
     device = _resolve_device(model_spec, config)
-    inference_dtype = "bfloat16" if model_spec["name"] == "embeddinggemma2" and device.startswith("cuda") and torch.cuda.is_bf16_supported() else "float32"
+    is_gemma = model_spec["model_id"] == "google/embeddinggemma-2"
+    inference_dtype = "bfloat16" if is_gemma and device.startswith("cuda") and torch.cuda.is_bf16_supported() else "float32"
     hf_home = Path(config["models"].get("hf_home", Path(config["models"]["cache_dir"]) / "huggingface"))
     hf_home.mkdir(parents=True, exist_ok=True)
     os.environ["HF_HOME"] = str(hf_home)
@@ -214,6 +244,8 @@ def embed_parquet(config: dict[str, Any], model_spec: dict[str, Any], parquet_pa
         del complete
         return matrix_path
 
+    if deadline_monotonic is not None and time.monotonic() >= deadline_monotonic:
+        raise TimeoutError(f"Embedding budget expired before loading {model_spec['name']}.")
     model = _load_sentence_transformer(model_spec, config)
     model.eval()
     matrix = np.load(matrix_path, mmap_mode="r+")
@@ -227,6 +259,19 @@ def embed_parquet(config: dict[str, Any], model_spec: dict[str, Any], parquet_pa
         offset += len(titles)
         if batch_number < completed_batches:
             continue
+        if deadline_monotonic is not None and time.monotonic() >= deadline_monotonic:
+            matrix.flush()
+            elapsed_seconds = elapsed_before + time.perf_counter() - started_at
+            atomic_write_json(metadata_path, {
+                **expected,
+                "completed_batches": completed_batches,
+                "elapsed_seconds": elapsed_seconds,
+                "rows_per_second": offset / elapsed_seconds if elapsed_seconds > 0 else None,
+                "status": "partial_budget_exhausted",
+            })
+            raise TimeoutError(
+                f"Embedding budget expired for {model_spec['name']} after {completed_batches}/{total_batches} batches."
+            )
         encode_kwargs: dict[str, Any] = {
             "batch_size": batch_size,
             "show_progress_bar": False,
@@ -263,9 +308,9 @@ def embed_parquet(config: dict[str, Any], model_spec: dict[str, Any], parquet_pa
     return matrix_path
 
 
-def embed_all(config: dict[str, Any]) -> dict[str, str]:
+def embed_all(config: dict[str, Any], *, deadline_monotonic: float | None = None) -> dict[str, str]:
     result: dict[str, str] = {}
     for model_spec in config["models"]["models"]:
-        result[model_spec["name"]] = str(embed_parquet(config, model_spec))
+        result[model_spec["name"]] = str(embed_parquet(config, model_spec, deadline_monotonic=deadline_monotonic))
     return result
 

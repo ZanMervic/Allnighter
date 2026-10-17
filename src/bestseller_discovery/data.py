@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import csv
+import contextlib
+import hashlib
 import html
 import itertools
+import json
 import math
 import os
 import re
@@ -189,6 +192,26 @@ def _iter_chunks(connection: sqlite3.Connection, query: str, params: tuple[Any, 
         yield rows
 
 
+@contextlib.contextmanager
+def open_csv_source(path: str | Path, member: str = "amz_uk_processed_data.csv") -> Iterator[Any]:
+    """Open either a CSV file directly or the configured CSV member of a ZIP archive."""
+    source_path = Path(path)
+    if not source_path.is_file():
+        raise FileNotFoundError(f"Dataset source not found: {source_path}")
+    if zipfile.is_zipfile(source_path):
+        with zipfile.ZipFile(source_path) as zipped:
+            if member not in zipped.namelist():
+                matches = [name for name in zipped.namelist() if name.lower().endswith(".csv")]
+                raise FileNotFoundError(f"Archive member {member!r} is missing. CSV members: {matches}")
+            with zipped.open(member) as handle:
+                yield handle
+    elif source_path.suffix.casefold() == ".csv":
+        with source_path.open("rb") as handle:
+            yield handle
+    else:
+        raise ValueError(f"Dataset source must be a CSV file or ZIP archive: {source_path}")
+
+
 def _make_schema() -> Any:
     import pyarrow as pa
 
@@ -205,6 +228,66 @@ def _make_schema() -> Any:
     ])
 
 
+def _preparation_identity(config: dict[str, Any], source_hash: str) -> dict[str, Any]:
+    source = config["source"]
+    source_path = Path(source.get("archive", source.get("path", "")))
+    is_archive = zipfile.is_zipfile(source_path)
+    data = config["data"]
+    return {
+        "source_sha256": source_hash,
+        "source_member": source.get("member", "amz_uk_processed_data.csv") if is_archive else source_path.name,
+        "source_columns": config["source"]["columns"],
+        "seed": int(config["experiment"]["seed"]),
+        "sample_fraction": float(data["sample_fraction"]),
+        "train_fraction": float(data["train_fraction"]),
+        "validation_fraction": float(data["validation_fraction"]),
+        "grouping": data["grouping"],
+    }
+
+
+def preparation_fingerprint(config: dict[str, Any]) -> str:
+    """Fingerprint source contents and all settings that affect grouping/sampling."""
+    from .io_utils import file_fingerprint
+
+    source_path = Path(config["source"].get("archive", config["source"].get("path", "")))
+    source_hash = hash_file(source_path)
+    payload = json.dumps(_preparation_identity(config, source_hash), sort_keys=True, separators=(",", ":"), default=str)
+    return file_fingerprint((payload,))
+
+
+def prepare_or_reuse_dataset(config: dict[str, Any]) -> dict[str, Any]:
+    """Prepare once, reuse only an exactly matching manifest, and never overwrite a different cohort."""
+    output_root = Path(config["output"]["root"])
+    source_path = Path(config["source"].get("archive", config["source"].get("path", "")))
+    if not source_path.is_file():
+        raise FileNotFoundError(f"Dataset source not found: {source_path}")
+    source_hash = hash_file(source_path)
+    identity = _preparation_identity(config, source_hash)
+    digest = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
+    expected_files = ["full_manifest.parquet", "subset.parquet", "purchase_subset.parquet", "group_rules.json", "prepare_audit.json"]
+    preparation_outputs = [*expected_files, "near_duplicate_capped_blocks.csv"]
+    existing = [output_root / name for name in preparation_outputs if (output_root / name).exists()]
+    staging_root = output_root / ".staging"
+    if staging_root.is_dir() and any(staging_root.iterdir()):
+        raise FileExistsError(f"Preparation staging data at {staging_root} is nonempty; choose a fresh output root.")
+    if existing:
+        audit_path = output_root / "prepare_audit.json"
+        if not all(path.is_file() for path in (output_root / name for name in expected_files)) or not audit_path.is_file():
+            raise FileExistsError(f"Prepared data at {output_root} is incomplete; refusing to overwrite or infer a split.")
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        if audit.get("preparation_identity_sha256") != digest or audit.get("preparation_identity") != identity:
+            raise FileExistsError(f"Prepared data at {output_root} belongs to a different source or split configuration; choose a fresh output root.")
+        if hash_file(source_path) != source_hash:
+            raise RuntimeError("Dataset source changed while checking prepared-data identity.")
+        return {**audit, "reused": True}
+    # The artifact root may already hold shared model caches or smoke-run outputs. Refuse only
+    # files owned by dataset preparation (checked above) and nonempty preparation staging data.
+    prepared_config = dict(config)
+    prepared_config["_source_sha256"] = source_hash
+    result = prepare_dataset(prepared_config)
+    return {**result, "reused": False}
+
+
 def prepare_dataset(config: dict[str, Any]) -> dict[str, Any]:
     """Stream the configured CSV, group families across all eligible rows, and emit manifests."""
     import pandas as pd
@@ -214,9 +297,9 @@ def prepare_dataset(config: dict[str, Any]) -> dict[str, Any]:
     source = config["source"]
     output_root = Path(config["output"]["root"])
     output_root.mkdir(parents=True, exist_ok=True)
-    archive = Path(source["archive"])
+    archive = Path(source.get("archive", source.get("path", "")))
     if not archive.is_file():
-        raise FileNotFoundError(f"Dataset archive not found: {archive}")
+        raise FileNotFoundError(f"Dataset source not found: {archive}")
     member = source["member"]
     columns = source["columns"]
     seed = int(config["experiment"]["seed"])
@@ -227,13 +310,10 @@ def prepare_dataset(config: dict[str, Any]) -> dict[str, Any]:
     if sum(split_fractions) >= 1 or min(split_fractions) <= 0:
         raise ValueError("Train and validation fractions must be positive and sum to less than one.")
     group_cfg = config["data"]["grouping"]
+    source_hash = str(config.get("_source_sha256") or hash_file(archive))
 
-    with zipfile.ZipFile(archive) as zipped:
-        if member not in zipped.namelist():
-            matches = [name for name in zipped.namelist() if name.lower().endswith(".csv")]
-            raise FileNotFoundError(f"Archive member {member!r} is missing. CSV members: {matches}")
-        with zipped.open(member) as raw_handle:
-            header = next(csv.reader((line.decode("utf-8", errors="replace") for line in raw_handle), delimiter=","), [])
+    with open_csv_source(archive, member) as raw_handle:
+        header = next(csv.reader((line.decode("utf-8", errors="replace") for line in raw_handle), delimiter=","), [])
     required = [columns["asin"], columns["title"], columns["label"]]
     missing = [name for name in required if name not in header]
     if missing:
@@ -277,7 +357,7 @@ def prepare_dataset(config: dict[str, Any]) -> dict[str, Any]:
         chunk_rows = int(source.get("chunk_rows", 50000))
         read_cols = list(dict.fromkeys(available_cols))
         chunk_number = 0
-        with zipfile.ZipFile(archive) as zipped, zipped.open(member) as raw_handle:
+        with open_csv_source(archive, member) as raw_handle:
             reader = pd.read_csv(raw_handle, usecols=read_cols, dtype=str, chunksize=chunk_rows, encoding="utf-8", encoding_errors="replace")
             for frame in reader:
                 chunk_number += 1
@@ -583,10 +663,18 @@ def prepare_dataset(config: dict[str, Any]) -> dict[str, Any]:
                 "category_rows": dict(sorted(category_counts[name].items())),
                 "sampled_category_rows": dict(sorted(sampled_category_counts[name].items())),
             }
+        if hash_file(archive) != source_hash:
+            raise RuntimeError("Dataset source changed during preparation; output should not be used.")
+        identity = _preparation_identity(config, source_hash)
+        identity_digest = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
         audit = {
             "source_archive": str(archive),
-            "source_member": member,
-            "source_archive_sha256": hash_file(archive),
+            "source_path": str(archive),
+            "source_format": "zip_csv" if zipfile.is_zipfile(archive) else "csv",
+            "source_member": member if zipfile.is_zipfile(archive) else archive.name,
+            "source_archive_sha256": source_hash,
+            "preparation_identity": identity,
+            "preparation_identity_sha256": identity_digest,
             "counts": dict(sorted(audit_counts.items())),
             "bestseller_badge_cleanup_sensitivity": {
                 "changed_raw_rows": audit_counts["bestseller_badge_removed_rows"],

@@ -192,6 +192,7 @@ class EmbeddingCandidateEngine:
         )
         self.logistic_models: dict[str, LogisticRegression] = {}
         self.logistic_specs: dict[str, dict[str, Any]] = {}
+        self.supervised_heads: dict[str, tuple[np.ndarray, float]] = {}
         self._fit_logistic_models()
         self.index_stats = {
             "all_products": all_stats,
@@ -222,6 +223,16 @@ class EmbeddingCandidateEngine:
                     "params": {"C": float(c_value), "class_weight": weight_name, "positive_weight": positive_weight if weight_name != "unweighted" else 1.0},
                 }
 
+    def add_supervised_head(self, family: str, weight: Any, bias: Any) -> None:
+        """Register a train-only linear BCE head for validation/test prediction."""
+        vector = np.asarray(weight, dtype=np.float32).reshape(-1)
+        offset = float(np.asarray(bias, dtype=np.float32).reshape(-1)[0])
+        if vector.shape != (self.vectors.shape[1],) or not np.isfinite(vector).all() or not np.isfinite(offset):
+            raise ValueError("Supervised head weights must be finite and match the embedding dimension.")
+        if not family or family in self.supervised_heads:
+            raise ValueError(f"Invalid or duplicate supervised head family: {family!r}")
+        self.supervised_heads[str(family)] = (vector, offset)
+
     def predict_candidates(self, query_vectors: Any, query_categories: Any) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]]]:
         queries = np.ascontiguousarray(query_vectors, dtype=np.float32)
         categories = np.asarray(query_categories).astype(str)
@@ -230,10 +241,23 @@ class EmbeddingCandidateEngine:
         candidate_scores: dict[str, np.ndarray] = {}
         candidate_specs: dict[str, dict[str, Any]] = {}
 
-        def add(family: str, params: dict[str, Any], scores: np.ndarray, reliability: dict[str, Any] | None = None) -> None:
+        def add(
+            family: str, params: dict[str, Any], scores: np.ndarray,
+            reliability: dict[str, Any] | None = None, *, classifier: bool = False,
+        ) -> None:
             cid = _candidate_id(self.model_name, family, params)
             candidate_scores[cid] = np.asarray(scores, dtype=np.float64)
-            candidate_specs[cid] = {"candidate_id": cid, "model": self.model_name, "family": family, "params": params, "reliability": reliability or {}}
+            candidate_specs[cid] = {
+                "candidate_id": cid, "model": self.model_name, "family": family,
+                "params": params, "reliability": reliability or {}, "classifier": bool(classifier),
+            }
+
+        for family, (weight, bias) in sorted(self.supervised_heads.items()):
+            logits = queries @ weight + bias
+            if not np.isfinite(logits).all():
+                raise FloatingPointError(f"Supervised head {family!r} produced non-finite logits.")
+            probabilities = 1.0 / (1.0 + np.exp(-np.clip(logits.astype(np.float64), -80.0, 80.0)))
+            add(family, {"objective": "binary_cross_entropy_with_logits"}, probabilities, classifier=True)
 
         global_neighbors, global_indices = self.all_search.search(queries, max(self.evaluation_config["neighbor_k"]))
         label_neighbors = self.labels[global_indices] if global_indices.shape[1] else np.empty(global_indices.shape, dtype=np.int8)

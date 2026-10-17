@@ -1,6 +1,12 @@
 # Local source data, generated artifacts, and model downloads must stay out of Git.
 archive.zip
 artifacts/
+data/
+raw_data/
+runs/
+training_runs/
+checkpoints/
+logs/
 results/*
 !results/source_audit.json
 !results/source_identity.json
@@ -23,3 +29,5 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .cache/
+.env
+.env.*

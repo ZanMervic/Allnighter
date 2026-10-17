@@ -1,5 +1,7 @@
 # GPU reproduction and agent handoff
 
+> Historical frozen-model handoff from 2026-10-16. Current LoRA commands are in [docs/AGENT_HANDOFF.md](docs/AGENT_HANDOFF.md), with execution evidence in [docs/GPU_UPGRADE_STATUS.md](docs/GPU_UPGRADE_STATUS.md). The 2026-10-17 task supersedes the earlier execution stop; this document is retained for provenance.
+
 ## Current state
 
 The owner asked to stop local experiment execution and hand this project to someone with a GPU. Do not mistake repository preparation for a completed scientific evaluation.

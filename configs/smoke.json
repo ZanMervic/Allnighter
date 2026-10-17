@@ -1,0 +1,99 @@
+{
+  "project_root": "..",
+  "source": {
+    "archive": "artifacts/smoke/source.zip",
+    "member": "fixture.csv",
+    "chunk_rows": 50000,
+    "columns": {
+      "asin": "asin",
+      "title": "title",
+      "image": "imgUrl",
+      "category": "categoryName",
+      "label": "isBestSeller",
+      "purchase": "boughtInLastMonth"
+    }
+  },
+  "output": {
+    "root": "artifacts/smoke/run"
+  },
+  "experiment": {
+    "seed": 42,
+    "torch_num_threads": 8
+  },
+  "data": {
+    "sample_fraction": 1.0,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "grouping": {
+      "variant_min_tokens": 5,
+      "rare_token_max_frequency": 5000,
+      "rare_tokens_per_title": 4,
+      "near_duplicate_block_cap": 200,
+      "near_duplicate_sequence_ratio": 0.94,
+      "near_duplicate_token_jaccard": 0.9
+    }
+  },
+  "models": {
+    "cache_dir": "artifacts/smoke/models",
+    "hf_home": "artifacts/models",
+    "device": "auto",
+    "batch_size": 32,
+    "models": [
+      {
+        "name": "minilm",
+        "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "dimension": 384,
+        "prompt_name": null,
+        "prompt_text": ""
+      },
+      {
+        "name": "embeddinggemma2",
+        "model_id": "google/embeddinggemma-2",
+        "revision": "914f7f89142e33e77833254d9c9b90c3cef7303b",
+        "dimension": 256,
+        "prompt_name": "SentenceSimilarity",
+        "prompt_text": "task: sentence similarity | query: "
+      }
+    ]
+  },
+  "evaluation": {
+    "faiss_hnsw_threshold": 100000,
+    "faiss_hnsw_m": 32,
+    "faiss_ef_search": 128,
+    "faiss_recall_queries": 256,
+    "neighbor_k": [
+      5,
+      20,
+      50,
+      100,
+      200
+    ],
+    "positive_only_k": [
+      1,
+      5,
+      20,
+      50
+    ],
+    "neighbor_temperatures": [
+      0.05,
+      0.1
+    ],
+    "prior_alpha": [
+      1,
+      5
+    ],
+    "category_prior_strength": 20,
+    "logistic_c": [
+      0.1,
+      1.0
+    ],
+    "positive_weight_cap": 20,
+    "positive_calibration_k": 20,
+    "category_calibration_queries": 128,
+    "tfidf_max_features": 2000,
+    "tfidf_batch_size": 128,
+    "bootstrap_replicates": 10,
+    "rank_top_k": 500
+  }
+}
